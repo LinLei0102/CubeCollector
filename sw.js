@@ -20,7 +20,6 @@ self.addEventListener('fetch', event => {
   const url = new URL(req.url);
   if (url.origin !== location.origin) return;
   if (url.pathname.startsWith(PREFIX + '/mirror/') || url.pathname === PREFIX + '/sw.js') return;
-  const PREFIX = '';
   event.respondWith((async () => {
     const rel = PREFIX && url.pathname.startsWith(PREFIX) ? url.pathname.slice(PREFIX.length) : url.pathname;
     const map = await loadMap();
