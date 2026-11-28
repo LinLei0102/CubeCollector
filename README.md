@@ -4,11 +4,11 @@
 
 ## 在线游玩
 
-**https://linlei0102.github.io/CubeCollector.github.io/**
+**https://linlei0102.github.io/CubeCollector/**
 
 打开后点「离线游玩」→ 选择或新建存档即可。
 
-> 仓库名按你的要求改为 `CubeCollector.github.io`，因此实际地址在 `/CubeCollector.github.io/` 子路径下。
+> 仓库名按你的要求改为 `CubeCollector.github.io`，因此实际地址在 `/CubeCollector/` 子路径下。
 >
 > 首次访问建议刷新一次：方块图标由 Service Worker 从 `mirror/` 还原，注册后立即生效。
 
