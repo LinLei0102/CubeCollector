@@ -1,5 +1,5 @@
 /* 方块收藏家 简体中文版：把 /cubeicon/... 这类同源请求映射到 /mirror/ 下的镜像文件 */
-const CACHE = 'cco-zh-v2';
+const CACHE = 'cco-zh-v3';
 const PREFIX = '/CubeCollector';
 let mapPromise = null;
 

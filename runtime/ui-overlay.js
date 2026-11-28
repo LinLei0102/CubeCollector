@@ -27,6 +27,7 @@
     [/^and ([\d,]+) exclusive prefix(?:es)?\.$/, '，以及 $1 个专属前缀。'],
     [/^times?\.$/, '次。'],
     [/^art by (.+)$/, '美术：$1'],
+    [/^([\d.]+%) Completion$/, '完成度 $1'],
     [/^Upgrades \((\d+)\/(\d+)\)$/, '升级（$1/$2）'],
     [/^Time: ([\d.]+)s$/, '时间：$1 秒'],
     [/^Select Items \((\d+)\)$/, '已选物品（$1）'],
@@ -393,6 +394,13 @@
     return '通过开箱「' + zhSeriesName(m[1].trim()) + '」获得';
   }
 
+  /* '7h 57m 26s' / '3d 4h' / '500ms' → 中文单位 */
+  var DUR_UNIT = { y: '年', d: '天', h: '小时', m: '分', s: '秒', ms: '毫秒' };
+  function applyDuration(s) {
+    if (!/^\d+\s*(ms|y|d|h|m|s)( \d+\s*(ms|y|d|h|m|s))*$/.test(s)) return null;
+    return s.replace(/(\d+)\s*(ms|y|d|h|m|s)\b/g, function (_, n, u) { return n + ' ' + DUR_UNIT[u]; }).trim();
+  }
+
   /* 'Items in Cube Series #1 (33)' */
   function applyItemsIn(s) {
     var m = /^Items in (.+?) \((\d+)\)$/.exec(s);
@@ -437,6 +445,8 @@
     if (ov) return ov;
     var ii = applyItemsIn(s);
     if (ii) return ii;
+    var du = applyDuration(s);
+    if (du) return du;
     var since = applySince(s);
     if (since) return since;
     var pt = applyPlaytime(s);
@@ -474,8 +484,19 @@
     /* 图标/符号前缀（如 '✖️ Show Filters'）也先摘下来 */
     var si = 0;
     var mays = /^["'\u300c(\uff08]/.test(base) ? 0 : 1;
-    while (mays && si < base.length && !/[0-9A-Za-z\u4e00-\u9fff]/.test(base.charAt(si))) si++;
-    if (si > 0 && si < base.length) { head += base.slice(0, si); base = base.slice(si); }
+    while (mays && si < base.length) {
+      var cc = base.charCodeAt(si);
+      var ch = base.charAt(si);
+      if (cc < 128 || /[0-9A-Za-z\u4e00-\u9fff]/.test(ch)) break;
+      si++;
+    }
+    if (si > 0 && si < base.length) {
+      var cut = base.slice(0, si);
+      var rest = base.slice(si);
+      var sp = /^\s*/.exec(rest)[0];
+      head += cut + sp;
+      base = rest.slice(sp.length);
+    }
 
     var v = dict()[base];
     if (v === undefined && /:$/.test(base)) {
