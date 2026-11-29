@@ -575,7 +575,7 @@
   }
 
   function tick() {
-    if (lang() !== 'en') {
+    if (lang() !== 'en' && !document.hidden) {
       var live = [];
       for (var i = 0; i < tracked.length; i++) {
         var n = tracked[i];
@@ -585,14 +585,13 @@
       }
       if (live.length !== tracked.length) { tracked = live; stats.tracked = live.length; }
     }
-    requestAnimationFrame(tick);
   }
 
   window.__CCO_TRANSLATE = full;
   var pending = 0;
   function schedule() {
     if (pending) return;
-    pending = setTimeout(function () { pending = 0; full(); }, 60);
+    pending = setTimeout(function () { pending = 0; if (!document.hidden) full(); }, 120);
   }
   ['click', 'pointerup', 'keydown', 'wheel', 'input'].forEach(function (ev) {
     document.addEventListener(ev, schedule, true);
@@ -603,8 +602,8 @@
     stats.started = true;
     full();
     try { mo.observe(document.documentElement, { childList: true, subtree: true, characterData: true }); stats.attached = true; } catch (e) {}
-    setInterval(function () { if (lang() !== 'en') full(); }, 500);
-    requestAnimationFrame(tick);
+    setInterval(function () { if (lang() !== 'en' && !document.hidden) full(); }, 1200);
+    setInterval(tick, 400);
   }
   if (document.body) start();
   else document.addEventListener('DOMContentLoaded', start);
