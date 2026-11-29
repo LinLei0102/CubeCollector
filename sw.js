@@ -1,8 +1,9 @@
-/* 方块收藏家 简体中文版：只拦截图片与图标索引请求，其余（脚本/样式/字体/页面）原样放行。
-   注意：不要拦截 /assets/ 下的 worker 脚本 —— 经 SW 转发的响应会让模块 worker 的 base URL 失效，
-   进而导致内部 ajv 的 new URL() 抛 Invalid URL，整个本地服务 worker 起不来。 */
-const CACHE = 'cco-zh-v3';
+/* 方块收藏家 简体中文版 · GitHub Pages 子路径部署
+   PREFIX 与 index.html 里的路径前缀保持一致。
+   只拦截图标与图标索引；脚本/样式/字体/页面一律放行 ——
+   经 SW 转发的模块 worker 响应会让 import.meta 失效，导致内部 ajv 抛 Invalid URL。 */
 const PREFIX = '/CubeCollector';
+const CACHE = 'cco-zh-v4';
 let mapPromise = null;
 
 function loadMap() {
@@ -23,12 +24,11 @@ self.addEventListener('fetch', event => {
   const url = new URL(req.url);
   if (url.origin !== location.origin) return;
   if (url.pathname.startsWith(PREFIX + '/mirror/') || url.pathname === PREFIX + '/sw.js') return;
+  const rel = url.pathname.startsWith(PREFIX) ? url.pathname.slice(PREFIX.length) : url.pathname;
+  const isIndex = rel === '/shorthandicondata.json';
+  if (!isIndex && !ICON_RE.test(rel)) return;
   event.respondWith((async () => {
-    const rel = url.pathname;
-    if (rel !== '/shorthandicondata.json' && !ICON_RE.test(rel)) {
-      return fetch(req);
-    }
-    if (rel === '/shorthandicondata.json') {
+    if (isIndex) {
       const res = await fetch(PREFIX + '/mirror/shorthandicondata.json').catch(() => null);
       if (res && res.ok) return res;
       return fetch(req);
