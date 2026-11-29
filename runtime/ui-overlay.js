@@ -1,6 +1,12 @@
 /* Cube Collector 界面文本覆盖层：只改展示文本，不碰任何代码逻辑 */
 (function () {
   'use strict';
+  /* 排查开关：?safe=1 时完全停用覆盖层（不翻译、不监听） */
+  if (/[?&]safe=1(&|$)/.test(location.search)) {
+    window.__CCO_OVERLAY = { disabled: true, lastError: null };
+    return;
+  }
+
   var ATTRS = ['title', 'placeholder', 'aria-label', 'alt'];
   var CJK = /[\u4e00-\u9fff]/;
   var tracked = [];
@@ -605,6 +611,27 @@
     setInterval(function () { if (lang() !== 'en' && !document.hidden) full(); }, 1200);
     setInterval(tick, 400);
   }
+  /* 教程遮罩卡死时的逃生阀：存档界面存在、但教程文本连续 8 秒缺失 → 放行点击 */
+  var stuckSince = 0;
+  setInterval(function () {
+    var onSaveScreen = !!document.querySelector('.localsavefilecontainer');
+    var bg = document.querySelector('.tutorialbackground');
+    var boxEl = document.querySelector('.tutorialtextboxcontent');
+    var hasText = boxEl && (boxEl.innerText || '').trim().length > 0;
+    if (onSaveScreen && bg && !hasText) {
+      if (!stuckSince) stuckSince = Date.now();
+      else if (Date.now() - stuckSince > 8000) {
+        bg.style.pointerEvents = 'none';
+        document.querySelectorAll('[class*="tutorial"]').forEach(function (e) {
+          if (e.style) e.style.pointerEvents = 'none';
+        });
+        if (!stats.escape) { stats.escape = true; console.warn('[CCO] 教程遮罩卡死，已放行点击'); }
+      }
+    } else {
+      stuckSince = 0;
+    }
+  }, 1000);
+
   if (document.body) start();
   else document.addEventListener('DOMContentLoaded', start);
 })();
