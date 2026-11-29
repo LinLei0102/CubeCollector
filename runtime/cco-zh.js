@@ -30,7 +30,7 @@
       var st = document.createElement('style');
       st.id = 'cco-zh-font';
       st.textContent = [
-        '@font-face{font-family:notosans;src:url(/media/fonts/notosansvariable.ttf);',
+        '@font-face{font-family:notosans;src:url(media/fonts/notosansvariable.ttf);',
         'unicode-range:U+0000-2FF,U+2000-206F,U+20A0-20CF,U+2100-214F;}',
         '@font-face{font-family:notosans;',
         'src:local("Microsoft YaHei"),local("PingFang SC"),local("Noto Sans SC"),local("Source Han Sans SC"),local("Heiti SC");',
