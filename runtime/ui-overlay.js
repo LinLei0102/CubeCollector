@@ -574,6 +574,7 @@
   function full() {
     if (lang() === 'en') return;
     try { walk(document.body, true); } catch (e) { stats.lastError = String(e && e.message); }
+    translateWordSpans();
   }
 
   function onMutations(muts) {
@@ -600,6 +601,26 @@
       }
       if (live.length !== tracked.length) { tracked = live; stats.tracked = live.length; }
     }
+    translateWordSpans();
+  }
+
+  /* 富文本高亮词是「每个字母一个 span」（.swrd > .sltr），整词词典命中时把整词换掉 */
+  function translateWordSpans() {
+    var hits = 0;
+    var els = document.querySelectorAll('.swrd');
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i];
+      if (el.getAttribute('data-cco-zh')) continue;
+      var t = (el.textContent || '').trim();
+      if (!t || !/[A-Za-z]/.test(t)) continue;
+      var v = dict()[t];
+      if (v === undefined) v = zc(t);
+      if (v === undefined || v === null) continue;
+      el.textContent = v;
+      el.setAttribute('data-cco-zh', '1');
+      hits++;
+    }
+    if (hits) stats.words = (stats.words || 0) + hits;
   }
 
   window.__CCO_TRANSLATE = full;
