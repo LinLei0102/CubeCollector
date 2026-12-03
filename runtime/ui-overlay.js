@@ -18,6 +18,7 @@
     [/\s*\(\s*Release Patch (\d+)\s*\)/g, '（发布补丁 $1）'],
     [/\s*\(\s*Public Testing Patch (\d+)\s*\)/g, '（公开测试补丁 $1）'],
     [/^Cube Series #(\d+) \(SELECTED\)$/, '方块系列 #$1（已选中）'],
+    [/^v([\d.]+)\s*-\s*Release Patch (\d+)$/, 'v$1 - 发布补丁 $2'],
     [/^Cube Series #(\d+)$/, '方块系列 #$1'],
     [/^Unbox \(x(.+)\)$/, '开箱（x$1）'],
     [/^About 1 in ([\d,]+)$/, '约 $1 分之一'],
@@ -166,6 +167,12 @@
   var WD = { sunday: '周日', monday: '周一', tuesday: '周二', wednesday: '周三', thursday: '周四', friday: '周五', saturday: '周六' };
 
   /* 'Saturday, November 28 2026 at around 6:00 PM' → '2026 年 11 月 28 日 周六 约 18:00' */
+  /* 独立日期：'November 27, 2026' → '2026 年 11 月 27 日' */
+  function applyBareDate(s) {
+    if (!/^[A-Za-z]{3,9}\s+\d{1,2},\s*\d{4}$/.test(s)) return null;
+    return zhDate(s);
+  }
+
   function applyDateTime(s) {
     var m = /^([A-Za-z]+),\s+([A-Za-z]+)\s+(\d{1,2})\s+(\d{4})\s+at around\s+(\d{1,2}):(\d{2})\s*(AM|PM)$/i.exec(s);
     if (!m) return null;
@@ -461,6 +468,8 @@
     if (stat) return stat;
     var dt = applyDateTime(s);
     if (dt) return dt;
+    var bd = applyBareDate(s);
+    if (bd && bd !== s) return bd;
     var credit = applyCredit(s);
     if (credit) return credit;
     var out = s, hit = false;
